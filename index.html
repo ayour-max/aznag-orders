@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Aznag Shop - تحويل الطلبيات</title>
-<meta name="claude:search" content="Order converter for a small online shop. Paste many WhatsApp order messages (Arabic and French) and get an Excel-style table with eight fixed columns: DESTINATAIRE, VILLE, TELEPHONE, ADRESSE, PRIX, EQUIPE, COMMENTAIRE, MARCHANDISE. Shows red warnings, copies the table as tab-separated text for Excel and downloads a UTF-8 CSV. Also known as WhatsApp to Excel parser.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--text:#1b2430;--muted:#5b6675;--border:#c9d1de;--btn:#1a6fd4;--btnh:#1559ad;--errbg:#fdecec;--errbd:#e3a3a3;--err:#b00020;--ok:#1b7f3b;--sec:#e7ecf4;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -53,20 +53,19 @@ tbody tr td.bad{background:#FFC7CE !important;color:#9C0006;font-weight:700}
 <div class="tablewrap"><table dir="ltr" id="tbl"><thead></thead><tbody><tr><td class="empty" colspan="8">لا توجد طلبيات بعد</td></tr></tbody></table></div>
 <div class="bar">
 <button id="bcopy" type="button">نسخ للـ Excel</button>
-<button id="bdl" type="button">تحميل Excel</button>
+<button id="bdl" type="button">تحميل Excel (.xlsx)</button>
 <button id="bclear" type="button">مسح الكل</button>
 </div>
 <div class="opts">
 <label><input type="checkbox" id="hdr" checked> تضمين صف العناوين</label>
-<label>فاصل ملف CSV: <select id="sep"><option value=";">؛ فاصلة منقوطة (Excel عربي / فرنسي)</option><option value=",">, فاصلة (Excel إنجليزي)</option></select></label>
+<label>فاصل CSV الاحتياطي: <select id="sep"><option value=";">؛ فاصلة منقوطة (Excel عربي / فرنسي)</option><option value=",">, فاصلة (Excel إنجليزي)</option></select></label>
 </div>
 <div id="status" aria-live="polite"></div>
 </div>
 <script>
 const COLS=['DESTINATAIRE','VILLE','TELEPHONE','ADRESSE','PRIX','EQUIPE','COMMENTAIRE','MARCHANDISE'];
 const $=id=>document.getElementById(id);
-let rows=[],flags=[],DL=null,clearTimer=null;
-(async()=>{try{DL=await (window.claude&&window.claude.use?window.claude.use('downloads'):null)}catch(e){DL=null}})();
+let rows=[],flags=[],clearTimer=null;
 
 const INV=/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
 const clean=s=>s.replace(INV,'').replace(/\u00a0/g,' ');
@@ -200,18 +199,39 @@ async function copyTable(){
   status(ok?'تم النسخ ✓ — الصق في Excel (Ctrl+V) في الخلية A1':'تعذر النسخ تلقائيا، حدد الجدول وانسخه يدويا',!ok);
 }
 
+function triggerBlobDownload(blob,filename){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},1000);
+}
+
 function download(){
   if(!rows.length)return status('لا يوجد جدول للتحميل. اضغط «حول إلى جدول» أولا.',true);
-  if(!DL)return status('التحميل المباشر غير متاح في هذا العرض. استعمل زر «نسخ للـ Excel».',true);
-  const body=new TextEncoder().encode(csv());
-  const bytes=new Uint8Array(body.length+3);
-  bytes.set([0xEF,0xBB,0xBF],0);bytes.set(body,3);
   const d=new Date(),p=n=>String(n).padStart(2,'0');
-  const name='Commandes-'+p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear()+'.csv';
-  DL.save({filename:name,data:bytes}).then(
-    ()=>status('تم تجهيز الملف ✓ '+name),
-    e=>status(e&&e.code==='declined'?'تم إلغاء التحميل':'تعذر التحميل: '+((e&&e.message)||''),true)
-  );
+  const stamp=p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear();
+
+  if(typeof XLSX!=='undefined'){
+    const data=rows.map(r=>r.map((val,idx)=>idx===4&&val!==''&&!isNaN(Number(val))?Number(val):val));
+    if($('hdr').checked)data.unshift(COLS);
+    const ws=XLSX.utils.aoa_to_sheet(data);
+    ws['!cols']=[{wch:22},{wch:15},{wch:24},{wch:34},{wch:10},{wch:12},{wch:18},{wch:34}];
+    const wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,ws,'Commandes');
+    const name='Commandes-'+stamp+'.xlsx';
+    XLSX.writeFile(wb,name);
+    status('تم تحميل ملف Excel ✓ '+name);
+  }else{
+    const body=new TextEncoder().encode(csv());
+    const bytes=new Uint8Array(body.length+3);
+    bytes.set([0xEF,0xBB,0xBF],0);bytes.set(body,3);
+    const name='Commandes-'+stamp+'.csv';
+    triggerBlobDownload(new Blob([bytes],{type:'text/csv;charset=utf-8'}),name);
+    status('تم تحميل الملف الاحتياطي ✓ '+name);
+  }
 }
 
 function clearAll(){
