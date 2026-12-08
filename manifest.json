@@ -6,7 +6,14 @@
   "display": "standalone",
   "orientation": "any",
   "scope": "/aznag-orders/",
-  "start_url": "/aznag-orders/Aznag%20Shop%20order.html",
+  "start_url": "/aznag-orders/",
   "background_color": "#ffffff",
-  "theme_color": "#1F4E78"
+  "theme_color": "#1F4E78",
+  "icons": [
+    {
+      "src": "/aznag-orders/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
 }
