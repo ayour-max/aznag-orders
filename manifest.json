@@ -1,11 +1,12 @@
 {
-  "background_color": "#ffffff",
-  "dir": "ltr",
-  "display": "standalone",
   "name": "Aznag order",
+  "short_name": "Aznag order",
+  "description": "Aznag Shop WhatsApp orders converter",
+  "dir": "rtl",
+  "display": "standalone",
   "orientation": "any",
-  "scope": "/",
-  "short_name": "ayour-max.github",
-  "start_url": "/",
-  "theme_color": "#ffffff"
+  "scope": "/aznag-orders/",
+  "start_url": "/aznag-orders/Aznag%20Shop%20order.html",
+  "background_color": "#ffffff",
+  "theme_color": "#1F4E78"
 }
