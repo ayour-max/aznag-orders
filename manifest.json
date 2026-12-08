@@ -1,3 +1,4 @@
+
 {
   "name": "Aznag order",
   "short_name": "Aznag order",
@@ -11,9 +12,17 @@
   "theme_color": "#1F4E78",
   "icons": [
     {
-      "src": "IMG_3140.jpeg",
+      "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "IMG_3140.jpeg"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
+
