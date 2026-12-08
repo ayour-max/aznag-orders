@@ -4,6 +4,11 @@
   "name": "Aznag order",
   "short_name": "Aznag order",
   "description": "Aznag Shop WhatsApp orders converter",
+  "categories": [
+    "business",
+    "productivity",
+    "shopping"
+  ],
   "dir": "rtl",
   "display": "standalone",
   "orientation": "any",
