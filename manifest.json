@@ -1,5 +1,6 @@
 
 {
+  "id": "/aznag-orders/",
   "name": "Aznag order",
   "short_name": "Aznag order",
   "description": "Aznag Shop WhatsApp orders converter",
@@ -25,4 +26,3 @@
     }
   ]
 }
-
